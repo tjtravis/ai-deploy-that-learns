@@ -321,7 +321,7 @@ class FSService:
         if context_type != "memory":
             return None
         leaf = uri.rstrip("/").rsplit("/", 1)[-1]
-        if leaf in {".abstract.md", ".overview.md", ".relations.json"}:
+        if leaf in {".abstract.md", ".overview.md"}:
             return None
         parent = VikingURI(uri).parent
         if parent is None:

@@ -28,7 +28,7 @@ from openviking.storage.ovpack.manifest import (
     manifest_entries_by_path,
     manifest_index_records_info,
 )
-from openviking.storage.ovpack.policy import validate_import_target_uri
+from openviking.storage.ovpack.policy import is_excluded_rel_path, validate_import_target_uri
 from openviking_cli.exceptions import InvalidArgumentError
 
 
@@ -502,6 +502,9 @@ def validated_import_members(
         rel_path = get_viking_rel_path_from_zip(
             safe_zip_path.rstrip("/") if kind == "directory" else safe_zip_path
         )
+        if is_excluded_rel_path(rel_path):
+            members.append((info, safe_zip_path, "excluded", rel_path))
+            continue
         if root_uri == "viking://" and rel_path == "":
             members.append((info, safe_zip_path, kind, rel_path))
             continue

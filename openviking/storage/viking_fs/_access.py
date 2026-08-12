@@ -77,7 +77,7 @@ class _AccessMixin:
         ".abstract.md": ContextLevel.ABSTRACT,
         ".overview.md": ContextLevel.OVERVIEW,
     }
-    _NO_VECTOR_DERIVED = frozenset({".relations.json", ".ovgitignore"})
+    _NO_VECTOR_DERIVED = frozenset({".ovgitignore"})
 
     def set_user_deletion_guard(self, guard: Optional[Callable[[str, str], bool]]) -> None:
         self._user_deletion_guard = guard
@@ -893,7 +893,6 @@ class _AccessMixin:
         - ``dir/.abstract.md`` / ``dir/.overview.md`` → recompute (write) or
           delete (removal) ONLY that directory's L0/L1 vector:
           ``("reindex_marker"|"delete", dir_uri, ABSTRACT|OVERVIEW)``.
-        - ``.relations.json`` → ``None`` (not a vector text source).
         - anything else (a source file) → reindex (write) or delete (removal)
           its DETAIL vector:
           ``("reindex_file", file_uri, DETAIL)`` / ``("delete", file_uri, DETAIL)``.

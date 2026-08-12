@@ -11,7 +11,6 @@ from openviking.service.core import OpenVikingService
 from openviking.service.debug_service import ComponentStatus, DebugService, SystemStatus
 from openviking.service.fs_service import FSService
 from openviking.service.pack_service import PackService
-from openviking.service.relation_service import RelationService
 from openviking.service.resource_service import ResourceService
 from openviking.service.search_service import SearchService
 from openviking.service.session_service import SessionService
@@ -22,7 +21,6 @@ __all__ = [
     "DebugService",
     "SystemStatus",
     "FSService",
-    "RelationService",
     "PackService",
     "SearchService",
     "ResourceService",

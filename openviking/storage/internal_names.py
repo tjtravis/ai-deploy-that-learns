@@ -27,7 +27,6 @@ WEBDAV_RESERVED_FILENAMES = frozenset(
     {
         ".abstract.md",
         ".overview.md",
-        ".relations.json",
         *MULTIWRITE_INTERNAL_FILE_NAMES,
     }
 )

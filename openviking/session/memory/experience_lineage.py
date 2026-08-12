@@ -13,7 +13,7 @@ from openviking.message import Message, ToolPart
 from openviking.server.identity import RequestContext
 from openviking.utils.tags import normalize_search_tag
 
-_EXPERIENCE_SIDECAR_FILENAMES = {".abstract.md", ".overview.md", ".relations.json"}
+_EXPERIENCE_SIDECAR_FILENAMES = {".abstract.md", ".overview.md"}
 _READ_TOOL_OPERATIONS = {
     "read": "read",
     "multi_read": "multi_read",

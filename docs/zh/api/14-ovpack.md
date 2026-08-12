@@ -163,7 +163,7 @@ ov export viking://resources/my-project/ ./exports/my-project.ovpack --include-v
 - 默认拒绝没有 manifest 的包，因为这类包无法提供内容完整性校验。
 - 带 manifest entries 的包如果缺少内容文件或目录、混入额外文件或目录、文件大小不同、单文件 `sha256` 不同，或整体 `content_sha256` 缺失/不匹配，都会被拒绝导入。
 - manifest `format_version` 不是当前支持版本（`3`）的包会被拒绝。
-- `.abstract.md` 和 `.overview.md` 会作为语义侧边文件恢复；`.relations.json` 和 OVPack 内部文件会被排除。
+- `.abstract.md` 和 `.overview.md` 会作为语义侧边文件恢复；废弃的 `.relations.json` 产物和 OVPack 内部文件会被排除。
 - manifest index 标量中的 `context_type` 如果存在，必须和最终导入路径语义一致。
 - `viking://resources/` 这类顶级 scope 包必须导入到 `viking://`。
 - OVPack 不额外设置导入包大小、文件数量或目录深度上限；实际可处理规模由 ZIP、存储后端和运行环境决定。

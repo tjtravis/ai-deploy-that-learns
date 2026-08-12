@@ -573,10 +573,6 @@ def test_classify_restore_path(vfs):
         ContextLevel.OVERVIEW,
     )
 
-    # .relations.json has no vector side-effect
-    assert vfs._classify_restore_path("resources/proj/.relations.json", deleted=False) is None
-    assert vfs._classify_restore_path("resources/proj/.relations.json", deleted=True) is None
-
     # Per-file sidecars do NOT exist in production -> treated as ordinary source files
     assert vfs._classify_restore_path("resources/proj/x.md.abstract.md", deleted=False) == (
         "reindex_file",
@@ -790,43 +786,6 @@ async def test_restore_deletes_marker_and_source_vectors(vfs, monkeypatch):
     assert ("delete", "viking://resources/gone/g.md", 2) in spy.calls
     # No whole-tree reindex of the deleted dir.
     assert all(c[0] != "reindex_marker" or c[1] != "viking://resources/gone" for c in spy.calls)
-
-
-@pytest.mark.asyncio
-async def test_restore_relations_json_has_no_vector_side_effect(vfs, monkeypatch):
-    """A restore that only touches `.relations.json` must schedule no vector
-    reindex/delete tasks at all.
-    """
-    spy = _SpyExecutor()
-
-    import openviking.service.reindex_executor as reindex_mod
-
-    monkeypatch.setattr(reindex_mod, "get_reindex_executor", lambda: spy)
-
-    ctx = _make_ctx(account="acct_relations")
-    await vfs.write_file("viking://resources/proj/.relations.json", b'{"v":1}', ctx=ctx)
-    c1 = await vfs.commit(message="v1", ctx=ctx)
-
-    await vfs.write_file("viking://resources/proj/.relations.json", b'{"v":2}', ctx=ctx)
-    c2 = await vfs.commit(
-        message="v2",
-        paths=["viking://resources/proj/.relations.json"],
-        ctx=ctx,
-    )
-    assert c2["result"] == "created"
-
-    result = await vfs.restore(
-        project_dir="viking://resources/proj",
-        source_commit=c1["commit_oid"],
-        ctx=ctx,
-    )
-    assert result["result"] == "applied"
-    await asyncio.sleep(0)
-    await asyncio.sleep(0)
-
-    assert spy.calls == []
-    # No vector side-effect -> no tracked task.
-    assert "task_id" not in result
 
 
 @pytest.mark.asyncio

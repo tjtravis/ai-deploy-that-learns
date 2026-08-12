@@ -117,6 +117,37 @@ class MissingSidecarExportVikingFS(FakeExportVikingFS):
         self.text_files = {}
 
 
+class ObsoleteRelationExportVikingFS(FakeExportVikingFS):
+    def __init__(self) -> None:
+        super().__init__()
+        self.binary_files["viking://resources/demo/.relations.json"] = b'{"links":[]}'
+
+    async def tree(
+        self,
+        uri: str,
+        show_all_hidden: bool = False,
+        node_limit=None,
+        level_limit=None,
+        ctx=None,
+    ):
+        entries = await super().tree(
+            uri,
+            show_all_hidden=show_all_hidden,
+            node_limit=node_limit,
+            level_limit=level_limit,
+            ctx=ctx,
+        )
+        return [
+            *entries,
+            {
+                "rel_path": ".relations.json",
+                "uri": "viking://resources/demo/.relations.json",
+                "isDir": False,
+                "size": 12,
+            },
+        ]
+
+
 class ReservedPathExportVikingFS(FakeExportVikingFS):
     def __init__(self) -> None:
         super().__init__()
@@ -588,6 +619,49 @@ async def test_export_ovpack_skips_missing_semantic_sidecars(
 
 
 @pytest.mark.asyncio
+async def test_export_ovpack_drops_obsolete_relations_artifact(
+    temp_ovpack_path: Path,
+    request_ctx: RequestContext,
+):
+    await export_ovpack(
+        ObsoleteRelationExportVikingFS(),
+        "viking://resources/demo",
+        str(temp_ovpack_path),
+        ctx=request_ctx,
+    )
+
+    with zipfile.ZipFile(temp_ovpack_path, "r") as zf:
+        names = set(zf.namelist())
+        manifest = json.loads(zf.read("demo/_ovpack/manifest.json").decode("utf-8"))
+
+    manifest_paths = {entry["path"] for entry in manifest["entries"]}
+    assert "demo/files/.relations.json" not in names
+    assert ".relations.json" not in manifest_paths
+
+
+@pytest.mark.asyncio
+async def test_import_ovpack_drops_obsolete_relations_artifact(
+    temp_ovpack_path: Path,
+    request_ctx: RequestContext,
+):
+    _write_ovpack_with_manifest(
+        temp_ovpack_path,
+        "demo",
+        {
+            "notes.txt": "hello",
+            ".relations.json": '{"links":[]}',
+        },
+    )
+    fake_fs = FakeVikingFS()
+
+    assert (
+        await import_ovpack(fake_fs, str(temp_ovpack_path), "viking://resources", request_ctx)
+        == "viking://resources/demo"
+    )
+    assert fake_fs.written_files == ["viking://resources/demo/notes.txt"]
+
+
+@pytest.mark.asyncio
 async def test_backup_restore_contract(temp_ovpack_path: Path, request_ctx: RequestContext):
     await backup_ovpack(
         FakeBackupVikingFS(),
@@ -619,6 +693,74 @@ async def test_backup_restore_contract(temp_ovpack_path: Path, request_ctx: Requ
         "viking://user/alice/sessions/sess_1/.meta.json",
     ]
     assert fake_fs.tree_calls == ["viking://resources", "viking://user"]
+
+
+@pytest.mark.asyncio
+async def test_restore_ovpack_drops_obsolete_relations_artifact(
+    temp_ovpack_path: Path,
+    request_ctx: RequestContext,
+):
+    readme = b"hello"
+    relations = b'{"links":[]}'
+    manifest: dict[str, object] = {
+        "kind": "openviking.ovpack",
+        "format_version": 3,
+        "root": {
+            "name": "openviking-backup",
+            "uri": "viking://",
+            "scope": "root",
+            "package_type": "backup",
+        },
+        "scopes": ["resources"],
+        "entries": [
+            {"path": "", "kind": "directory"},
+            {"path": "resources", "kind": "directory"},
+            {
+                "path": "resources/.relations.json",
+                "kind": "file",
+                "size": len(relations),
+                "sha256": hashlib.sha256(relations).hexdigest(),
+            },
+            {
+                "path": "resources/README.md",
+                "kind": "file",
+                "size": len(readme),
+                "sha256": hashlib.sha256(readme).hexdigest(),
+            },
+        ],
+        "content_sha256": _content_sha256(
+            [
+                {
+                    "path": "resources/.relations.json",
+                    "size": len(relations),
+                    "sha256": hashlib.sha256(relations).hexdigest(),
+                },
+                {
+                    "path": "resources/README.md",
+                    "size": len(readme),
+                    "sha256": hashlib.sha256(readme).hexdigest(),
+                },
+            ]
+        ),
+    }
+    index_data = _set_manifest_index(manifest)
+    _write_ovpack(
+        temp_ovpack_path,
+        {
+            "openviking-backup/": "",
+            "openviking-backup/files/": "",
+            "openviking-backup/files/resources/": "",
+            "openviking-backup/files/resources/.relations.json": relations.decode("utf-8"),
+            "openviking-backup/files/resources/README.md": readme.decode("utf-8"),
+            "openviking-backup/_ovpack/": "",
+            "openviking-backup/_ovpack/index_records.jsonl": index_data.decode("utf-8"),
+            "openviking-backup/_ovpack/manifest.json": json.dumps(manifest),
+        },
+    )
+    fake_fs = FakeVikingFS()
+
+    assert await restore_ovpack(fake_fs, str(temp_ovpack_path), request_ctx) == "viking://"
+    assert fake_fs.written_files == ["viking://resources/README.md"]
 
 
 @pytest.mark.asyncio

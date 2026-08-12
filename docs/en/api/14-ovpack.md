@@ -163,7 +163,7 @@ Imports a `.ovpack` file to a specified location for restoring or migrating data
 - Packages without a manifest are rejected by default because they cannot provide content integrity guarantees.
 - Packages with manifest entries are rejected if content files or directories are missing, extra files or directories are present, file sizes differ, per-file `sha256` differs, or `content_sha256` is missing or differs.
 - Packages whose manifest `format_version` is not the current supported version (`3`) are rejected.
-- `.abstract.md` and `.overview.md` are restored as semantic sidecars. `.relations.json` and OVPack internals are excluded.
+- `.abstract.md` and `.overview.md` are restored as semantic sidecars. Obsolete `.relations.json` artifacts and OVPack internals are excluded.
 - Manifest `context_type`, when present in index scalar metadata, must match the final import path semantics.
 - Top-level scope packages such as `viking://resources/` must be imported to `viking://`.
 - OVPack does not add import package-size, file-count, or directory-depth limits; the practical limit comes from ZIP, the storage backend, and the runtime environment.

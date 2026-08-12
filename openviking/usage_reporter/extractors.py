@@ -17,7 +17,7 @@ from .models import UsageContext, UsageEvent, utc_now_iso
 UsageKind = Literal["recall", "injection"]
 ToolOperation = Literal["find", "search", "list", "read", "multi_read"]
 
-_EXPERIENCE_SIDECAR_FILENAMES = {".abstract.md", ".overview.md", ".relations.json"}
+_EXPERIENCE_SIDECAR_FILENAMES = {".abstract.md", ".overview.md"}
 _RECALL_TOOL_OPERATIONS: dict[str, ToolOperation] = {
     "find": "find",
     "search": "search",
