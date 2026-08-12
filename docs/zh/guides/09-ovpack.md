@@ -23,8 +23,11 @@ Session 通过 user 命名空间一起迁移，路径为
 `viking://user/{user_id}/sessions/{session_id}`。`viking://session/...`
 别名不属于 OVPack v3 的导入/导出 scope。
 
-`temp`、`queue`、`upload`、锁文件、watch control 文件、`.relations.json` 等内部或运行态数据
+`temp`、`queue`、`upload`、锁文件、watch control 文件等内部或运行态数据
 不属于 OVPack 迁移范围。
+
+OVPack 迁移也会丢弃废弃的 `.relations.json` 产物。如果旧 storage 中存在这些文件，
+可以先导出 OVPack，再用当前版本导入或恢复，从而得到不包含 relation 产物的新数据树。
 
 ## 与多写存储配合
 

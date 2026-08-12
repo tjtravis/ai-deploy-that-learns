@@ -69,7 +69,7 @@ _COMPILE_ISOLATED_EXEC_BACKENDS = frozenset(
     }
 )
 _SKILL_EXCLUDED_FILES = frozenset(
-    {".abstract.md", ".overview.md", ".relations.json", ".source.json"}
+    {".abstract.md", ".overview.md", ".source.json"}
 )
 _CATALOG_EXCLUDED_FILES = _SKILL_EXCLUDED_FILES 
 _CATALOG_FRONTMATTER_LINES = 128
@@ -1316,7 +1316,7 @@ Use the existing OpenViking read tools only within their explicit task roots. Do
 This task targets an OpenViking skills namespace. Produce exactly one complete Skill package as artifact files.
 Every output path must start with the same <skill-name>/ directory and the package must include <skill-name>/SKILL.md.
 The SKILL.md must have valid YAML frontmatter whose name matches that directory and a non-empty description.
-Do not produce Wiki pages, links, or OpenViking-derived files such as .abstract.md, .overview.md, .relations.json, or .source.json.
+Do not produce Wiki pages, links, or OpenViking-derived files such as .abstract.md, .overview.md, or .source.json.
 Finish only by calling the designated final submission tool.
 
 Selected Skill:

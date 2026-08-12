@@ -217,8 +217,7 @@ class _SnapshotMixin:
         maintenance for the affected paths via :class:`ReindexExecutor`:
         directory markers (``.abstract.md`` / ``.overview.md``) recompute or
         delete only that directory's L0/L1 vector; source files reindex (write)
-        or delete (removal) their DETAIL vector. ``.relations.json`` has no
-        vector side-effect. The rebuild is tracked as a single task
+        or delete (removal) their DETAIL vector. The rebuild is tracked as a single task
         (``snapshot_restore_reindex``); per-path failures are logged and do not
         block the return value. The task reaches ``completed`` only after each
         affected vector has been written to (or deleted from) the index, so

@@ -27,8 +27,12 @@ Sessions are included through the user namespace at
 `viking://user/{user_id}/sessions/{session_id}`. The
 `viking://session/...` alias is not an OVPack v3 import/export scope.
 
-Internal or runtime data such as `temp`, `queue`, `upload`, lock files, watch
-control files, and `.relations.json` are outside the OVPack migration scope.
+Internal or runtime data such as `temp`, `queue`, `upload`, lock files, and
+watch control files are outside the OVPack migration scope.
+
+OVPack migration also drops obsolete `.relations.json` artifacts. If an older
+storage tree contains those files, export it to OVPack and import or restore the
+package with the current version to rebuild the tree without relation artifacts.
 
 ## Working with Multi-Write Storage
 

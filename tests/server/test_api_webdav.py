@@ -54,7 +54,6 @@ async def test_webdav_propfind_hides_reserved_files_but_keeps_user_dotdirs(clien
     assert ".obsidian" in names
     assert ".abstract.md" not in names
     assert ".overview.md" not in names
-    assert ".relations.json" not in names
     assert ".path.ovlock" not in names
     assert ".sync_log.json" not in names
     assert ".redirect.json" not in names

@@ -339,7 +339,7 @@ async def import_ovpack(
             await _remove_existing_root(viking_fs, existing_root, ctx)
 
         for _, safe_zip_path, kind, rel_path in members:
-            if kind in {"manifest", "internal"}:
+            if kind in {"manifest", "internal", "excluded"}:
                 continue
             if kind == "directory":
                 await viking_fs.mkdir(join_uri(root_uri, rel_path), exist_ok=True, ctx=ctx)
@@ -676,7 +676,7 @@ async def restore_ovpack(
             await _remove_existing_root(viking_fs, existing_root, ctx)
 
         for _, safe_zip_path, kind, rel_path in members:
-            if kind in {"manifest", "internal"} or rel_path == "":
+            if kind in {"manifest", "internal", "excluded"} or rel_path == "":
                 continue
             if kind == "directory":
                 await viking_fs.mkdir(join_uri(root_uri, rel_path), exist_ok=True, ctx=ctx)
