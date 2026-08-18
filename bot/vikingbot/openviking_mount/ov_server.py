@@ -625,7 +625,7 @@ class VikingClient:
         self,
         skill_name: str,
         *,
-        target_uri: str,
+        target_uri: Optional[str] = None,
     ) -> Dict[str, Any]:
         return await self.client.get_skill(
             skill_name,
