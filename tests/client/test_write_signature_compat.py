@@ -1,33 +1,29 @@
 import inspect
 
+import pytest
+
 from openviking_sdk.client import AsyncHTTPClient, SyncHTTPClient
 
 
-def test_async_http_client_write_preserves_positional_telemetry():
-    bound = inspect.signature(AsyncHTTPClient.write).bind_partial(
-        object(),
-        "viking://resources/demo.md",
-        "updated",
-        "append",
-        True,
-        3.0,
-        False,
-    )
+def test_async_http_client_write_requires_named_options():
+    signature = inspect.signature(AsyncHTTPClient.write)
 
-    assert bound.arguments["telemetry"] is False
-    assert "processing_mode" not in bound.arguments
+    with pytest.raises(TypeError):
+        signature.bind_partial(
+            object(),
+            "viking://resources/demo.md",
+            "updated",
+            {"processing_mode": "vectors_only"},
+        )
 
 
-def test_sync_http_client_write_preserves_positional_telemetry():
-    bound = inspect.signature(SyncHTTPClient.write).bind_partial(
-        object(),
-        "viking://resources/demo.md",
-        "updated",
-        "append",
-        True,
-        3.0,
-        False,
-    )
+def test_sync_http_client_write_requires_named_options():
+    signature = inspect.signature(SyncHTTPClient.write)
 
-    assert bound.arguments["telemetry"] is False
-    assert "processing_mode" not in bound.arguments
+    with pytest.raises(TypeError):
+        signature.bind_partial(
+            object(),
+            "viking://resources/demo.md",
+            "updated",
+            {"processing_mode": "vectors_only"},
+        )

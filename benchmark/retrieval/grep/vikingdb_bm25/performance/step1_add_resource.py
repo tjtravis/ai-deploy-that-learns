@@ -111,7 +111,7 @@ def main():
             t0 = time.monotonic()
             try:
                 try:
-                    client.mkdir(parent_uri)
+                    client.mkdir(uri=parent_uri)
                 except OpenVikingError as exc:
                     if exc.code != "ALREADY_EXISTS":
                         raise
@@ -120,7 +120,9 @@ def main():
                     parent=parent_uri,
                     reason=f"benchmark perf: {rel_dir}",
                     wait=True,
-                    processing_mode="vectors_only",
+                    options={
+                        "processing_mode": "vectors_only",
+                    },
                 )
                 elapsed = time.monotonic() - t0
                 root_uri = result.get("root_uri", "?")
