@@ -9,12 +9,18 @@ export function registerOpenVikingTools(ctx, client, runtime) {
       query: { type: "string", required: true, description: "Semantic search query." },
       scope: { type: "string", description: "Optional viking:// URI prefix." },
       limit: { type: "integer", description: "Maximum results, from 1 to 50." },
+      context_type: {
+        type: "string",
+        enum: ["memory", "resource", "skill"],
+        description: "Restrict search to one context type (memory, resource, or skill).",
+      },
     },
     async execute(args, exec) {
       const actorPeerId = await peerFor(runtime, exec);
       const results = await client.find(args.query, {
         targetUri: args.scope,
         limit: Math.max(1, Math.min(50, args.limit || 10)),
+        contextType: args.context_type,
         actorPeerId,
       });
       if (results.length === 0) return "No results found.";
