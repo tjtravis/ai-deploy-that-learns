@@ -99,6 +99,28 @@ def _resolve_uri_or_uris(uri: Union[str, List[str]]) -> Union[str, List[str]]:
     return resolve_path_variables(uri)
 
 
+def _typed_context_type(value: Any) -> Optional["ContextType"]:
+    """Map an API context_type (str | list) onto a single retriever type.
+
+    The API accepts one or more types; TypedQuery carries a single type, so
+    a multi-type request keeps its filter-based scoping and is left
+    unclassified (the filter still narrows results correctly).
+    """
+    from openviking_cli.retrieve import ContextType
+
+    if isinstance(value, str):
+        try:
+            return ContextType(value)
+        except ValueError:
+            return None
+    if isinstance(value, list) and len(value) == 1:
+        try:
+            return ContextType(value[0])
+        except ValueError:
+            return None
+    return None
+
+
 class FindRequest(BaseModel):
     """Request model for find."""
 
@@ -296,6 +318,7 @@ async def find(
             filter=effective_filter,
             level=_resolve_levels(request.level) or None,
             image_url=request.image_url,
+            context_type=_typed_context_type(request.context_type),
         ),
     )
     result = execution.result
@@ -407,6 +430,7 @@ async def search(
             filter=effective_filter,
             level=_resolve_levels(request.level) or None,
             image_url=request.image_url,
+            context_type=_typed_context_type(request.context_type),
         )
 
     execution = await run_operation(
